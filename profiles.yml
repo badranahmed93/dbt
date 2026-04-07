@@ -1,0 +1,10 @@
+{{ config(tags=["plaf", "daily"]) }}
+select
+    cast(order_id as int) as order_id,
+    cast(customer_id as int) as customer_id,
+    cast(order_date as date) as order_date,
+    product,
+    cast(quantity as int) as quantity,
+    cast(unit_price as double) as unit_price,
+    cast(quantity * unit_price as double) as line_total
+from {{ ref("seed_sample_orders") }}

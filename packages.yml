@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: model_1
+    description: "Silver layer: cleaned and typed order data from sample seed"
+    config:
+      contract:
+        enforced: true
+      databricks_tags:
+        data_classification: "internal"
+        layer: "silver"
+        domain: "plaf"
+    constraints:
+      - type: primary_key
+        columns: [order_id]
+    columns:
+      - name: order_id
+        data_type: int
+        description: "Unique order identifier"
+        # see "use_materialization_v2" in dbt_project.yml
+        # databricks_tags:
+        #   pii: "false"
+        constraints:
+          - type: not_null
+
+      - name: customer_id
+        data_type: int
+        description: "Customer identifier"
+        # see "use_materialization_v2" in dbt_project.yml
+        # databricks_tags:
+        #   pii: "false"
+
+      - name: order_date
+        data_type: date
+        description: "Date the order was placed"
+
+      - name: product
+        data_type: string
+        description: "Product name"
+
+      - name: quantity
+        data_type: int
+        description: "Number of units ordered"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 10000
+
+      - name: unit_price
+        data_type: double
+        description: "Price per unit"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              strictly: true
+
+      - name: line_total
+        data_type: double
+        description: "Calculated total: quantity * unit_price"
